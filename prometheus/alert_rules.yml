@@ -1,0 +1,27 @@
+# =============================================================================
+# HomePulse — Alerting Rules
+# =============================================================================
+
+groups:
+  - name: homepulse.network
+    rules:
+
+      # Fire if the router stops responding to SNMP
+      - alert: RouterUnreachable
+        expr: up{job="snmp_router"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Router is unreachable"
+          description: "The router has not responded to SNMP for 2 minutes."
+
+      # Fire if the monitoring server itself goes offline
+      - alert: NodeExporterDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node Exporter is down"
+          description: "Cannot scrape server metrics."

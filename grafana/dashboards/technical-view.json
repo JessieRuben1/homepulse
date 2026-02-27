@@ -1,0 +1,41 @@
+{
+  "title": "HomePulse — Technical View",
+  "uid": "homepulse-technical",
+  "schemaVersion": 36,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Network Traffic (bytes in/out)",
+      "id": 1,
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 },
+      "targets": [
+        { "expr": "rate(node_network_receive_bytes_total[5m])", "legendFormat": "RX {{device}}", "datasource": "Prometheus" },
+        { "expr": "rate(node_network_transmit_bytes_total[5m])", "legendFormat": "TX {{device}}", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" } }
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU Usage Over Time",
+      "id": 2,
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "100 - (avg by(instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))*100)", "legendFormat": "CPU %", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory Usage",
+      "id": 3,
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100", "legendFormat": "RAM %", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } }
+    }
+  ],
+  "time": { "from": "now-3h", "to": "now" },
+  "refresh": "15s"
+}

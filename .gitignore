@@ -1,0 +1,11 @@
+# Secrets — never commit these
+.env
+
+# Grafana and Prometheus runtime data
+grafana_data/
+prometheus_data/
+
+# Editor junk
+.DS_Store
+*.swp
+*.swo
