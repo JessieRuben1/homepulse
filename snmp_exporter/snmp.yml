@@ -1,41 +1,45 @@
-# Minimal SNMP config — replace this with output from:
-#   https://github.com/prometheus/snmp_exporter/tree/main/generator
-# or use the pre-built if_mib module which covers most home routers.
-
-if_mib:
-  walk:
-    - 1.3.6.1.2.1.2        # interfaces table
-    - 1.3.6.1.2.1.31.1.1   # ifXTable (64-bit counters)
-  get:
-    - 1.3.6.1.2.1.1.5.0    # sysName
-    - 1.3.6.1.2.1.1.3.0    # sysUpTime
-  metrics:
-    - name: ifHCInOctets
-      oid: 1.3.6.1.2.1.31.1.1.1.6
-      type: counter
-      help: "Bytes received on interface"
-      indexes:
-        - labelname: ifIndex
-          type: gauge
-      lookups:
-        - labels: [ifIndex]
-          labelname: ifName
-          oid: 1.3.6.1.2.1.31.1.1.1.1
-          type: DisplayString
-    - name: ifHCOutOctets
-      oid: 1.3.6.1.2.1.31.1.1.1.10
-      type: counter
-      help: "Bytes sent on interface"
-      indexes:
-        - labelname: ifIndex
-          type: gauge
-      lookups:
-        - labels: [ifIndex]
-          labelname: ifName
-          oid: 1.3.6.1.2.1.31.1.1.1.1
-          type: DisplayString
-  version: 2
-  auth:
+auths:
+  public_v2:
     community: public
-  walk_params:
-    retries: 2
+    version: 2
+
+modules:
+  if_mib:
+    walk:
+      - interfaces
+      - ifXTable
+    get:
+      - sysUpTime.0
+      - sysName.0
+    metrics:
+      - name: ifHCInOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.6
+        type: counter
+        help: Bytes received on interface
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+        lookups:
+          - labels: [ifIndex]
+            labelname: ifDescr
+            oid: 1.3.6.1.2.1.2.2.1.2
+            type: DisplayString
+      - name: ifHCOutOctets
+        oid: 1.3.6.1.2.1.31.1.1.1.10
+        type: counter
+        help: Bytes sent on interface
+        indexes:
+          - labelname: ifIndex
+            type: gauge
+        lookups:
+          - labels: [ifIndex]
+            labelname: ifDescr
+            oid: 1.3.6.1.2.1.2.2.1.2
+            type: DisplayString
+      - name: ifOperStatus
+        oid: 1.3.6.1.2.1.2.2.1.8
+        type: gauge
+        help: Interface operational status
+        indexes:
+          - labelname: ifIndex
+            type: gauge
